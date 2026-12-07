@@ -10,7 +10,7 @@ The CLI starts a small local session daemon, serves a Helios Web client, opens t
 
 ## Install
 
-Install the published CLI and its managed browser:
+CLI 0.11 uses Helios Web and Helios Network 0.11 for interactive sessions and exports. Install the CLI and its managed browser:
 
 ```sh
 npm install -g helios-web-cli@latest

@@ -1,6 +1,6 @@
 {
   "name": "helios-web-cli",
-  "version": "0.10.3",
+  "version": "0.11.0",
   "description": "Agent-friendly CLI for running and controlling Helios Web sessions.",
   "private": false,
   "type": "module",
@@ -30,12 +30,12 @@
     "vite.config.js"
   ],
   "dependencies": {
-    "helios-network": "^0.10.3",
-    "helios-web": "^0.10.9",
-    "playwright": "^1.56.1",
-    "ws": "^8.21.0"
+    "helios-network": "^0.11.1",
+    "helios-web": "^0.11.0",
+    "playwright": "~1.61.1",
+    "ws": "^8.23.1"
   },
   "devDependencies": {
-    "vite": "^5.4.10"
+    "vite": "^6.4.6"
   }
 }

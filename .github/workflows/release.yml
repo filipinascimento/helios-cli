@@ -11,7 +11,7 @@ permissions:
 jobs:
   npm:
     name: Build, test, and publish npm package
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: npm
     permissions:
       contents: read

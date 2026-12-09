@@ -10,7 +10,7 @@ helios call <sessionId> mappers.set --json '<payload>'
 
 ## Shape
 
-The CLI accepts `nodeMapper` and `edgeMapper` descriptors. For single-attribute channels, agents may pass either `attribute` or `attributes`; the CLI normalizes `attribute` to Helios Web's `attributes` field. Each descriptor can be either:
+The CLI accepts `nodeMapper`, `edgeMapper`, and `labelMapper` descriptors. For single-attribute channels, agents may pass either `attribute` or `attributes`; the CLI normalizes `attribute` to Helios Web's `attributes` field. Each descriptor can be either:
 
 ```json
 {
@@ -66,6 +66,22 @@ helios call "$SESSION" mappers.set --json '{
   }
 }'
 ```
+
+## Label example
+
+Label text and visibility are configured separately in the label settings. These channels control label appearance. This uses each node's mapped fill for its label, with an automatic contrasting outline:
+
+```sh
+helios call "$SESSION" mappers.set --json '{
+  "labelMapper": {
+    "color": { "type": "passthrough", "attribute": "color" },
+    "outline": { "type": "constant", "value": 2 },
+    "outlineColor": { "type": "constant", "value": "auto-contrast" }
+  }
+}'
+```
+
+Other label channels are `size`, `weight`, and `style`. Look up results under `label` in `mappers.get`, or `mappers.label` in `scene.getState`. Resetting mappers clears all three collections.
 
 ## Agent Checks
 

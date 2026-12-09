@@ -10,7 +10,7 @@ The CLI starts a small local session daemon, serves a Helios Web client, opens t
 
 ## Install
 
-CLI 0.11 uses Helios Web and Helios Network 0.11 for interactive sessions and exports. Install the CLI and its managed browser:
+CLI 0.12 uses Helios Web and Helios Network 0.12 for interactive sessions and exports. Install the CLI and its managed browser:
 
 ```sh
 npm install -g helios-web-cli@latest
@@ -201,3 +201,14 @@ Full session saves capture a PNG thumbnail by default and store it in the sessio
 - `export.figure`
 
 More detail for agent usage lives in `skills/helios-cli/`.
+
+### Label mappings
+
+Use `mappers.set` to map label appearance alongside node and edge channels. For example, this makes labels italic in a running session:
+
+```sh
+helios call <sessionId> mappers.set --json '{"labelMapper":{"style":{"type":"constant","value":"italic"}}}'
+helios call <sessionId> mappers.get
+```
+
+The response and `scene.getState` include the current label mappings under `label` and `mappers.label`, respectively. `mappers.reset` clears node, edge, and label mappings. Enable labels through the session's label settings to see their appearance.

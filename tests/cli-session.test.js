@@ -474,6 +474,22 @@ test('headless webgpu session supports managed rendering, export, and stop', asy
     assert.equal(mapperReadback.node.size.attributes, 'weight');
     assert.equal(mapperReadback.node.size.meta.transformCode, 'inputs[0] * 10 + 4');
 
+    const labelSet = JSON.parse((await runCli([
+      'call', session.sessionId, 'mappers.set', '--json',
+      JSON.stringify({ labelMapper: { style: { type: 'constant', value: 'italic' }, color: { type: 'passthrough', attribute: 'color' }, outlineColor: { type: 'constant', value: 'auto-contrast' } } }),
+    ])).stdout);
+    assert.equal(labelSet.label.style.value, 'italic');
+    assert.equal(labelSet.label.color.attributes, 'color');
+    assert.equal(labelSet.label.outlineColor.value, 'auto-contrast');
+    const labelReadback = JSON.parse((await runCli(['call', session.sessionId, 'mappers.get'])).stdout);
+    assert.equal(labelReadback.label.style.value, 'italic');
+    const labelScene = JSON.parse((await runCli(['call', session.sessionId, 'scene.getState'])).stdout);
+    assert.equal(labelScene.mappers.label.style.value, 'italic');
+    const labelReset = JSON.parse((await runCli(['call', session.sessionId, 'mappers.reset'])).stdout);
+    assert.deepEqual(labelReset.label, {});
+    const afterReset = JSON.parse((await runCli(['call', session.sessionId, 'mappers.get'])).stdout);
+    assert.deepEqual(afterReset.label, {});
+
     const degreeResult = await runCli([
       'call',
       session.sessionId,
@@ -776,6 +792,16 @@ test('headless webgpu session supports managed rendering, export, and stop', asy
     const exportStat = await fs.stat(exportPath);
     assert.ok(exportStat.size > 0);
     await fs.unlink(exportPath);
+
+    const svgPath = path.join(os.tmpdir(), `helios-cli-export-${session.sessionId}.svg`);
+    await runCli([
+      'call', session.sessionId, 'export.figure', '--json',
+      JSON.stringify({ format: 'svg', svgMode: 'vector', includeLabels: true, includeLegends: true, outputPath: svgPath }),
+    ], { timeout: 120_000 });
+    const svg = await fs.readFile(svgPath, 'utf8');
+    assert.match(svg, /<svg\b/);
+    assert.match(svg, /data-node-id=/);
+    await fs.unlink(svgPath);
 
     const clearResult = await runCli(['call', session.sessionId, 'persistence.clear']);
     const cleared = JSON.parse(clearResult.stdout);

@@ -114,6 +114,14 @@ function serializeMapperCollection(collection) {
   return channels;
 }
 
+function serializeMappers(helios) {
+  return {
+    node: serializeMapperCollection(helios.nodeMapper),
+    edge: serializeMapperCollection(helios.edgeMapper),
+    label: serializeMapperCollection(helios.labelMapper),
+  };
+}
+
 function stableJsonValue(value) {
   const safe = cloneJsonSafe(value);
   if (Array.isArray(safe)) return safe.map((entry) => stableJsonValue(entry));
@@ -128,10 +136,7 @@ function stableJsonString(value) {
 }
 
 function assertMapperChannelsApplied(helios, expectedByMode) {
-  const actualByMode = {
-    node: serializeMapperCollection(helios.nodeMapper),
-    edge: serializeMapperCollection(helios.edgeMapper),
-  };
+  const actualByMode = serializeMappers(helios);
   const failures = [];
   for (const [mode, mapper] of expectedByMode) {
     if (!mapper?.channels) continue;
@@ -1419,10 +1424,7 @@ function getSceneState(helios) {
     behaviors: getBehaviorState(helios),
     positions: getPositionSourceState(helios),
     layout: getLayoutState(helios),
-    mappers: {
-      node: serializeMapperCollection(helios.nodeMapper),
-      edge: serializeMapperCollection(helios.edgeMapper),
-    },
+    mappers: serializeMappers(helios),
     url: window.location.href,
   };
 }
@@ -2401,22 +2403,21 @@ class BrowserBridge {
         this.helios.stopLayout(params?.reason ?? 'user');
         return getLayoutState(this.helios);
       },
-      'mappers.get': async () => ({
-        node: serializeMapperCollection(this.helios.nodeMapper),
-        edge: serializeMapperCollection(this.helios.edgeMapper),
-      }),
+      'mappers.get': async () => serializeMappers(this.helios),
       'mappers.set': async (params) => {
         const nodeMapper = params.nodeMapper ? buildMapperWithFunctions('node', this.helios.network, params.nodeMapper) : null;
         const edgeMapper = params.edgeMapper ? buildMapperWithFunctions('edge', this.helios.network, params.edgeMapper) : null;
-        const requestedMappers = [['node', nodeMapper], ['edge', edgeMapper]];
+        const labelMapper = params.labelMapper ? buildMapperWithFunctions('label', this.helios.network, params.labelMapper) : null;
+        const requestedMappers = [['node', nodeMapper], ['edge', edgeMapper], ['label', labelMapper]];
         const behaviorAppliedByMode = new Map();
-        for (const [mode, mapper] of [['node', nodeMapper], ['edge', edgeMapper]]) {
+        for (const [mode, mapper] of requestedMappers) {
           if (!mapper) continue;
           behaviorAppliedByMode.set(mode, applyMapperChannels(this.helios, mode, mapper, params));
         }
         const payload = {};
         if (nodeMapper && behaviorAppliedByMode.get('node') !== true) payload.nodeMapper = nodeMapper;
         if (edgeMapper && behaviorAppliedByMode.get('edge') !== true) payload.edgeMapper = edgeMapper;
+        if (labelMapper && behaviorAppliedByMode.get('label') !== true) payload.labelMapper = labelMapper;
         if (Object.keys(payload).length > 0) {
           this.helios.mappers(payload);
         }
@@ -2435,18 +2436,12 @@ class BrowserBridge {
             });
           }
         }
-        return {
-          node: serializeMapperCollection(this.helios.nodeMapper),
-          edge: serializeMapperCollection(this.helios.edgeMapper),
-        };
+        return serializeMappers(this.helios);
       },
       'mappers.reset': async () => {
-        this.helios.mappers({ nodeMapper: null, edgeMapper: null });
+        this.helios.mappers({ nodeMapper: null, edgeMapper: null, labelMapper: null });
         this.helios.states?.reset?.('mappers', { source: 'cli', reason: 'mappers.reset' });
-        return {
-          node: serializeMapperCollection(this.helios.nodeMapper),
-          edge: serializeMapperCollection(this.helios.edgeMapper),
-        };
+        return serializeMappers(this.helios);
       },
       'behaviors.get': async () => getBehaviorState(this.helios),
       'behaviors.use': async (params) => {

@@ -43,6 +43,20 @@ helios call "$SESSION" export.figure --json '{
 }'
 ```
 
+For editable SVG geometry with labels and legends:
+
+```sh
+helios call "$SESSION" export.figure --json '{
+  "format": "svg",
+  "svgMode": "vector",
+  "includeLabels": true,
+  "includeLegends": true,
+  "outputPath": "./figure.svg"
+}'
+```
+
+Use `"svgMode": "hybrid"` for a rendered graph image with vector overlays, or `"auto"` to let Helios choose. Editable geometry does not reproduce every GPU effect.
+
 Call `scene.getState` first to confirm renderer, camera, layout, filters, density, labels, legends, and mappers before exporting.
 
 ## Events
